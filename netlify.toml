@@ -1,0 +1,4 @@
+# Netlify settings. Only public/ is published. The code and notes stay private.
+[build]
+  publish = "public"
+  functions = "netlify/functions"

@@ -1,0 +1,6 @@
+{
+  "name": "freebie-survey",
+  "private": true,
+  "type": "module",
+  "description": "A freebie gated by a survey, sending every answer to GoHighLevel."
+}

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free guide</title>
+<meta name="description" content="Answer a few quick questions and get the free guide.">
+<style>
+  /* =====================================================================
+     FREEBIE SURVEY TEMPLATE
+     You don't need to touch this CSS. Colors, fonts and texture come from
+     the SETTINGS block further down (look for "SETTINGS: EDIT HERE").
+     ===================================================================== */
+  :root{
+    --bg-top:#1E1714; --bg-bottom:#4A3428; --glow:rgba(232,201,168,.28);
+    --accent:#E8C9A8; --accent-ink:#2A1E18;
+    --font-head:Georgia,serif; --font-body:system-ui,sans-serif;
+    --radius:14px;
+  }
+  /* dark backgrounds (default) */
+  body.dark{--ink:#fff;--ink-soft:rgba(255,255,255,.74);--surface:rgba(255,255,255,.07);--surface-strong:rgba(255,255,255,.12);
+    --line:rgba(255,255,255,.22);--line-strong:rgba(255,255,255,.7);--card-a:rgba(255,255,255,.13);--card-b:rgba(255,255,255,.04);--shadow:rgba(0,0,0,.45);--track:rgba(255,255,255,.14)}
+  /* light backgrounds */
+  body.light{--ink:#1d1a19;--ink-soft:rgba(29,26,25,.68);--surface:rgba(255,255,255,.6);--surface-strong:#fff;
+    --line:rgba(29,26,25,.16);--line-strong:rgba(29,26,25,.55);--card-a:rgba(255,255,255,.72);--card-b:rgba(255,255,255,.5);--shadow:rgba(40,30,20,.16);--track:rgba(29,26,25,.1)}
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--bg-bottom)}
+  body{min-height:100vh;min-height:100dvh;font-family:var(--font-body);color:var(--ink);line-height:1.55;
+    display:flex;align-items:flex-start;justify-content:center;padding:max(52px,6vh) 16px 40px;position:relative;isolation:isolate;
+    background:
+      radial-gradient(70vmax 55vmax at 20% 0%,var(--glow),transparent 70%) no-repeat,
+      linear-gradient(180deg,var(--bg-top) 0%,var(--bg-bottom) 100%)}
+  /* film grain, made in code (no image file needed). Turned on or off in the settings. */
+  body.grain::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.35;mix-blend-mode:overlay;pointer-events:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .9 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");
+    background-size:300px 300px}
+
+  /* glass card */
+  .card{position:relative;width:100%;max-width:600px;padding:46px 30px 28px;border-radius:calc(var(--radius) + 4px);isolation:isolate;
+    background:linear-gradient(160deg,var(--card-a),var(--card-b));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px var(--line),0 18px 44px var(--shadow);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .pill{position:absolute;top:0;left:50%;transform:translate(-50%,-50%);border-radius:999px;white-space:nowrap;
+    padding:9px 18px;font:700 11px var(--font-body);letter-spacing:.1em;text-transform:uppercase;
+    color:var(--accent-ink);background:var(--accent);box-shadow:0 4px 14px -4px var(--shadow)}
+
+  h1,.q{font-family:var(--font-head);font-weight:700;letter-spacing:-.015em;text-wrap:balance}
+  h1{font-size:clamp(24px,6vw,32px);line-height:1.12}
+  .q{font-size:clamp(22px,5.4vw,28px);line-height:1.2}
+  .lead{margin-top:10px;font-size:16px;color:var(--ink-soft);text-wrap:pretty}
+  .hint{margin-top:8px;font-size:14px;color:var(--ink-soft)}
+
+  /* progress */
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+  .top[hidden]{display:none}
+  .bar{flex:1;height:6px;border-radius:999px;background:var(--track);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:inherit;background:var(--accent);transition:width .35s ease}
+  .back{background:none;border:0;color:var(--ink-soft);font:600 14px var(--font-body);cursor:pointer;padding:6px 2px;visibility:hidden}
+  .back.on{visibility:visible}
+
+  .step{display:none}
+  .step.on{display:block;animation:in .35s ease both}
+  @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.step.on{animation:none}}
+
+  /* intro */
+  .intro{display:grid;grid-template-columns:124px 1fr;gap:22px;align-items:center}
+  .cover{width:124px;aspect-ratio:3/4;border-radius:6px;transform:rotate(-3deg);object-fit:cover;
+    box-shadow:0 18px 34px -10px var(--shadow),0 0 0 1px var(--line)}
+  /* when there's no cover image yet, a simple book cover is drawn instead */
+  .cover.drawn{display:flex;flex-direction:column;justify-content:space-between;padding:14px 12px;
+    background:linear-gradient(160deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#000));color:var(--accent-ink)}
+  .cover.drawn b{font:700 15px/1.15 var(--font-head)}
+  .cover.drawn small{font:600 9px var(--font-body);letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+  .perks{list-style:none;margin:24px 0 4px;display:grid;gap:9px;font-size:15px}
+  .perks li{display:flex;gap:10px;align-items:flex-start}
+  .perks li::before{content:"";flex:none;width:18px;height:18px;margin-top:2px;border-radius:5px;background:var(--accent)}
+  @media (max-width:420px){.intro{grid-template-columns:96px 1fr;gap:16px}.cover{width:96px}}
+
+  /* fields */
+  .fields{margin-top:22px}
+  .field{margin-bottom:14px}
+  .lbl{display:block;font:700 12px var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
+  .in{width:100%;height:50px;padding:0 14px;border-radius:10px;font:500 16px var(--font-body);color:var(--ink);
+    background:var(--surface);border:1px solid var(--line);outline:none;transition:border-color .15s,box-shadow .15s}
+  .in::placeholder{color:var(--ink-soft);opacity:.6}
+  .in:focus{border-color:var(--line-strong);box-shadow:0 0 0 3px var(--surface-strong)}
+  select.in{appearance:none;cursor:pointer;margin-top:22px;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M4 6l4 4 4-4' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'/></svg>");
+    background-repeat:no-repeat;background-position:right 14px center;background-size:16px}
+  select.in option,select.in optgroup{color:#1d1a19}
+  textarea.in{height:120px;padding:12px 14px;resize:vertical;line-height:1.5;margin-top:22px}
+  .err{display:none;margin-top:6px;font-size:13px;color:#ff9b9b}
+  body.light .err{color:#b42318}
+  .bad .err{display:block}
+  .bad .in{border-color:#ff9b9b}
+  .consent{display:flex;gap:11px;align-items:flex-start;margin:6px 0 4px;cursor:pointer;font-size:13.5px;line-height:1.5;color:var(--ink-soft)}
+  .consent input{flex:none;width:20px;height:20px;margin-top:1px;accent-color:var(--accent);cursor:pointer}
+
+  /* answer buttons */
+  .opts{display:grid;gap:10px;margin-top:22px}
+  .opt{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:12px 16px;border-radius:var(--radius);cursor:pointer;text-align:left;
+    font:600 16px var(--font-body);color:var(--ink);background:var(--surface);border:1px solid var(--line);transition:background .15s,border-color .15s,transform .1s}
+  .opt:hover{border-color:var(--line-strong)}
+  .opt:active{transform:scale(.99)}
+  .opt .k{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-content:center;font:700 12px var(--font-body);color:var(--ink-soft);border:1px solid var(--line)}
+  .opt[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .opt[aria-pressed="true"] .k{border-color:var(--accent-ink);color:var(--accent-ink)}
+  .other{margin-top:16px}
+  .other[hidden]{display:none}
+
+  /* main button */
+  .cta{width:100%;height:56px;margin-top:22px;border:0;border-radius:999px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;
+    background:var(--accent);color:var(--accent-ink);font:700 17px var(--font-body);text-decoration:none;
+    box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 22%,transparent),0 12px 26px -10px var(--shadow);transition:transform .15s,opacity .15s}
+  .cta:hover{transform:translateY(-1px)}
+  .cta:focus-visible,.opt:focus-visible{outline:3px solid var(--line-strong);outline-offset:3px}
+  .cta[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+  .note{margin-top:12px;text-align:center;font-size:13px;color:var(--ink-soft)}
+  .form-error{display:none;margin-top:14px;padding:10px 12px;border-radius:10px;font-size:14px;text-align:center;
+    background:rgba(255,120,120,.14);border:1px solid rgba(255,150,150,.45)}
+  .form-error.show{display:block}
+
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}  /* hidden field that only bots fill in */
+  .demo{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:999px;font:600 12px var(--font-body);
+    background:rgba(0,0,0,.6);color:#fff;white-space:nowrap}
+  @media (max-width:380px){.card{padding:40px 20px 24px}}
+  @media (min-width:900px){.card{padding:54px 48px 34px}}
+</style>
+</head>
+<body class="dark grain">
+
+<main class="card">
+  <span class="pill" id="pill"></span>
+  <div class="top" id="top" hidden>
+    <button class="back" type="button" id="back"></button>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+  <form id="survey" novalidate></form>
+</main>
+
+<script>
+/* =====================================================================
+   SETTINGS: EDIT HERE
+   This is the only part you (or your AI) need to change.
+   Every line marked "<- fill in" still has an example value.
+   ===================================================================== */
+var SETTINGS = {
+
+  brand: {
+    mode: "dark",                 // "dark" (light text on a dark background) or "light" (dark text on a light background)
+    backgroundTop: "#1E1714",     // <- fill in: top color of the background
+    backgroundBottom: "#4A3428",  // <- fill in: bottom color of the background
+    glow: "rgba(232,201,168,.28)",// soft light in the top corner (use "transparent" for none)
+    accent: "#E8C9A8",            // <- fill in: buttons, progress bar, selected answers
+    accentText: "#2A1E18",        // text color ON the accent color (must be easy to read)
+    grain: true,                  // film-grain texture on the background: true or false
+    corners: 14,                  // roundness of the answer buttons, in pixels (0 = square, 20 = very round)
+    fontsUrl: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;600;700&display=swap",
+    headingFont: "Fraunces",      // <- fill in: must be a font loaded by fontsUrl
+    bodyFont: "DM Sans"           // <- fill in: must be a font loaded by fontsUrl
+  },
+
+  creator: {
+    name: "Creator Name",         // <- fill in
+    language: "en"                // "en", "fr", "es"... (used for the country names)
+  },
+
+  freebie: {
+    label: "Free guide",                      // the small label on top of the card
+    title: "Your Freebie Title",              // <- fill in
+    subtitle: "Answer a few quick questions and get your free guide.",
+    perks: [                                  // <- fill in: 2 or 3 short lines on what's inside
+      "What's inside, in one short line",
+      "A second thing she gets",
+      "Less than 2 minutes to answer"
+    ],
+    cover: "",                    // <- fill in: an image in public/assets (e.g. "/assets/cover.jpg"). Empty = a simple drawn cover
+    file: "/assets/your-freebie.pdf",         // <- fill in: the freebie in public/assets, or a full link (Google Drive, Canva...)
+    fileName: "Your Freebie Title.pdf"        // the name it downloads under
+  },
+
+  text: {
+    start: "Start",
+    contactQuestion: "Before we start, where should I send your guide?",
+    firstName: "First name",
+    firstNamePlaceholder: "Your first name",
+    firstNameError: "Write your first name.",
+    email: "Email",
+    emailPlaceholder: "you@email.com",
+    emailError: "Write a valid email address.",
+    consent: "I agree to receive emails from Creator Name. I can unsubscribe anytime.",  // <- fill in her name
+    consentError: "Tick the box to get your guide.",
+    continue: "Continue",
+    contactNote: "It's free. You'll also get the guide by email.",
+    back: "← Back",
+    other: "Other",
+    otherLabel: "Tell me more:",
+    otherPlaceholder: "Write your answer",
+    countryPlaceholder: "Choose your country",
+    finish: "Get my guide",
+    sending: "One moment…",
+    error: "Oops, that didn't work. Try again in a moment.",
+    doneTitle: "Your guide is ready!",
+    doneText: "Thanks for your answers. Download it now, and keep an eye on your email.",
+    download: "Download the guide"
+  },
+
+  // Countries shown first in the list (2-letter codes: CA, US, FR, GB, AU, BE, CH...). Every other country stays in the list.
+  topCountries: ["US", "CA", "GB", "AU", "FR"],   // <- fill in: her audience's main countries
+
+  /* The questions. One per screen, in this order.
+     - id: short, lowercase, no spaces. In GHL, each answer lands in a custom field called "survey_" + id
+       (e.g. survey_q2_stage). Create those fields in GHL with exactly those names.
+     - type: "country" (dropdown), "single" (one answer), or "text" (open answer).
+     - other: true adds an "Other" button with a text field.
+     - The "job" line says what the question has to find out. Keep the job when you change the words. */
+  questions: [
+    { id: "q1_country", type: "country",
+      job: "purchasing power",
+      question: "Which country do you live in?" },
+
+    { id: "q2_stage", type: "single",
+      job: "is she a beginner, or has she already started?",
+      question: "Which of these sentences sounds most like you right now?",
+      options: [
+        "I already sell a product or service and I have clients",
+        "I've posted regularly for more than 6 months, but I have nothing to sell yet",
+        "I've posted regularly for more than 6 months and I've already tried to sell something",
+        "I just started posting (less than 6 months)",
+        "I don't post yet"
+      ] },
+
+    { id: "q3_clarity", type: "single",
+      job: "how ready is she to act?",
+      question: "Do you already know what you could teach or sell?",
+      options: [
+        "No idea",
+        "I have several ideas, but I can't choose",
+        "I have one clear idea, but I don't know how to build it",
+        "I already have an offer"
+      ] },
+
+    { id: "q4_obstacle", type: "single", other: true,
+      job: "her real obstacle, and whether the creator's offer solves it",
+      question: "What's stopping you from making money with what you do online?",
+      options: [
+        "I don't know how to present it and sell it",
+        "I don't have a big enough audience",
+        "I'm scared to show up or be judged",
+        "I don't have the time"
+      ] },
+
+    { id: "q5_done", type: "single",
+      job: "has she invested in herself before?",
+      question: "What's the most concrete thing you've done so far to move forward?",
+      options: [
+        "Followed free trainings",
+        "Paid for a course or coaching",
+        "Worked on my brand (name, bio, identity)",
+        "Tested a product or service",
+        "Talked to potential clients",
+        "Nothing yet"
+      ] },
+
+    { id: "q6_invest", type: "single",
+      job: "is she ready to buy, and when?",
+      question: "If you found the right plan, would you be ready to invest to make it happen?",
+      options: [
+        "Yes, I'm ready now",
+        "Yes, but not right away",
+        "No, I'd rather stick to free"
+      ] },
+
+    { id: "q7_dream_number", type: "single",
+      job: "her real purchasing power. Never ask 'how much would you invest' directly: ask it indirectly like this",
+      question: "What's the minimum you'd need to earn per month online to quit your job and feel at ease?",
+      options: [
+        "Less than $1,000",
+        "$1,000 to $2,000",
+        "$2,000 to $3,500",
+        "$3,500 to $5,000",
+        "More than $5,000"
+      ] },
+
+    { id: "q8_but", type: "text",
+      job: "her exact words, for the sales copy (optional)",
+      question: "Finish this sentence: “I know I could make money with what I do online, but…”",
+      hint: "Optional, but it's the answer I read first.",
+      placeholder: "…but" }
+  ]
+};
+/* ======================== END OF SETTINGS ======================== */
+
+
+/* Everything below builds the page from the settings. No need to edit it. */
+(function(){
+  var S = SETTINGS, T = S.text, B = S.brand;
+  // Preview mode: on your own computer (or with ?demo in the address), nothing is sent anywhere.
+  var DEMO = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&]demo\b/.test(location.search);
+
+  /* ----- brand ----- */
+  var root = document.documentElement.style;
+  root.setProperty('--bg-top', B.backgroundTop); root.setProperty('--bg-bottom', B.backgroundBottom);
+  root.setProperty('--glow', B.glow); root.setProperty('--accent', B.accent); root.setProperty('--accent-ink', B.accentText);
+  root.setProperty('--radius', (B.corners || 0) + 'px');
+  root.setProperty('--font-head', '"' + B.headingFont + '",Georgia,serif');
+  root.setProperty('--font-body', '"' + B.bodyFont + '",system-ui,sans-serif');
+  document.body.className = (B.mode === 'light' ? 'light' : 'dark') + (B.grain ? ' grain' : '');
+  if (B.fontsUrl) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = B.fontsUrl; document.head.appendChild(l); }
+  document.documentElement.lang = S.creator.language || 'en';
+  document.title = S.freebie.title + ' · ' + S.creator.name;
+  var meta = document.querySelector('meta[name=theme-color]') || document.head.appendChild(Object.assign(document.createElement('meta'), { name: 'theme-color' }));
+  meta.content = B.backgroundTop;
+
+  /* ----- small helpers ----- */
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    for (var k in (attrs || {})) {
+      if (k === 'text') n.textContent = attrs[k];
+      else if (k === 'class') n.className = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+  var ARROW = '<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function button(label, attrs) { var b = el('button', Object.assign({ class: 'cta', type: 'button' }, attrs || {})); b.innerHTML = '<span></span>' + ARROW; b.firstChild.textContent = label; return b; }
+  function coverEl() {
+    if (S.freebie.cover) return el('img', { class: 'cover', src: S.freebie.cover, alt: '' });
+    return el('div', { class: 'cover drawn', 'aria-hidden': 'true' }, [el('small', { text: S.freebie.label }), el('b', { text: S.freebie.title }), el('small', { text: S.creator.name })]);
+  }
+
+  /* ----- build the screens ----- */
+  var form = document.getElementById('survey');
+  document.getElementById('pill').textContent = S.freebie.label;
+  document.getElementById('back').textContent = T.back;
+
+  // intro
+  form.appendChild(el('section', { class: 'step on', 'data-type': 'intro' }, [
+    el('div', { class: 'intro' }, [coverEl(), el('div', {}, [el('h1', { text: S.freebie.title }), el('p', { class: 'lead', text: S.freebie.subtitle })])]),
+    el('ul', { class: 'perks' }, S.freebie.perks.map(function (p) { return el('li', { text: p }); })),
+    button(T.start, { 'data-next': '' })
+  ]));
+
+  // contact (first, so someone who stops halfway is still saved)
+  function field(name, label, input, error) { return el('div', { class: 'field', 'data-f': name }, [el('label', { class: 'lbl', for: name, text: label }), input, el('p', { class: 'err', text: error })]); }
+  var submitBtn = button(T.continue, { type: 'submit' });
+  form.appendChild(el('section', { class: 'step', 'data-type': 'contact' }, [
+    el('h2', { class: 'q', text: T.contactQuestion }),
+    el('div', { class: 'fields' }, [
+      field('firstName', T.firstName, el('input', { class: 'in', id: 'firstName', name: 'firstName', type: 'text', autocomplete: 'given-name', placeholder: T.firstNamePlaceholder }), T.firstNameError),
+      field('email', T.email, el('input', { class: 'in', id: 'email', name: 'email', type: 'email', autocomplete: 'email', inputmode: 'email', placeholder: T.emailPlaceholder }), T.emailError),
+      el('div', { class: 'field', 'data-f': 'consent' }, [el('label', { class: 'consent' }, [el('input', { id: 'consent', name: 'consent', type: 'checkbox' }), el('span', { text: T.consent })]), el('p', { class: 'err', text: T.consentError })])
+    ]),
+    el('div', { class: 'hp', 'aria-hidden': 'true' }, [el('label', { text: 'Website' }, [el('input', { name: 'website', type: 'text', tabindex: '-1', autocomplete: 'off' })])]),
+    submitBtn,
+    el('p', { class: 'note', text: T.contactNote })
+  ]));
+
+  // questions
+  var LETTERS = 'ABCDEFGHIJ';
+  S.questions.forEach(function (q, i) {
+    var last = i === S.questions.length - 1;
+    var kids = [el('h2', { class: 'q', text: q.question })];
+    if (q.hint) kids.push(el('p', { class: 'hint', text: q.hint }));
+
+    if (q.type === 'single') {
+      var opts = (q.options || []).slice(); if (q.other) opts.push(T.other);
+      kids.push(el('div', { class: 'opts' }, opts.map(function (o, j) {
+        var b = el('button', { class: 'opt', type: 'button', 'data-v': o, 'aria-pressed': 'false' }, [el('span', { class: 'k', text: LETTERS[j] })]);
+        if (q.other && j === opts.length - 1) b.setAttribute('data-other', '');
+        b.appendChild(document.createTextNode(o)); return b;
+      })));
+      if (q.other) kids.push(el('div', { class: 'other', hidden: '' }, [
+        el('label', { class: 'lbl', for: q.id + '_other', text: T.otherLabel }),
+        el('input', { class: 'in', id: q.id + '_other', type: 'text', maxlength: '200', placeholder: T.otherPlaceholder }),
+        button(last ? T.finish : T.continue, { 'data-next': '', disabled: '' })
+      ]));
+    } else if (q.type === 'country') {
+      kids.push(countrySelect(q.id));
+      kids.push(button(last ? T.finish : T.continue, { 'data-next': '', disabled: '' }));
+    } else { // text
+      kids.push(el('textarea', { class: 'in', name: q.id, maxlength: '1000', placeholder: q.placeholder || '' }));
+      kids.push(button(last ? T.finish : T.continue, { 'data-next': '' }));
+    }
+    if (last) kids.push(el('p', { class: 'form-error', id: 'sendErr', role: 'alert', text: T.error }));
+    form.appendChild(el('section', { class: 'step', 'data-type': q.type, 'data-q': String(i) }, kids));
+  });
+
+  // download
+  var dl = el('a', { class: 'cta', id: 'dl', href: S.freebie.file, download: S.freebie.fileName, target: '_blank', rel: 'noopener' });
+  dl.innerHTML = '<span></span><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M8 2v9M4 7l4 4 4-4M3 14h10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  dl.firstChild.textContent = T.download;
+  form.appendChild(el('section', { class: 'step', 'data-type': 'done' }, [
+    el('div', { class: 'intro' }, [coverEl(), el('div', {}, [el('h2', { class: 'q', text: T.doneTitle }), el('p', { class: 'lead', text: T.doneText })])]),
+    dl
+  ]));
+
+  function countrySelect(id) {
+    var codes = 'AF AX AL DZ AS AD AO AI AG AR AM AW AU AT AZ BS BH BD BB BY BE BZ BJ BM BT BO BA BW BR BN BG BF BI CV KH CM CA KY CF TD CL CN CO KM CG CD CR CI HR CU CW CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GF PF GA GM GE DE GH GI GR GL GD GP GU GT GG GN GW GY HT HN HK HU IS IN ID IR IQ IE IM IL IT JM JP JE JO KZ KE KI KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MQ MR MU YT MX FM MD MC MN ME MS MA MZ MM NA NR NP NL NC NZ NI NE NG MK NO OM PK PW PS PA PG PY PE PH PL PT PR QA RE RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SX SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TC TV UG UA AE GB US UY UZ VU VA VE VN VG VI YE ZM ZW'.split(' ');
+    var names; try { names = new Intl.DisplayNames([S.creator.language || 'en'], { type: 'region' }); } catch (e) { names = { of: function (c) { return c; } }; }
+    var top = (S.topCountries || []).map(function (c) { return String(c).toUpperCase(); });
+    var sel = el('select', { class: 'in', name: id, 'aria-label': S.questions.filter(function (q) { return q.id === id; })[0].question });
+    sel.appendChild(el('option', { value: '', text: T.countryPlaceholder }));
+    var g1 = el('optgroup', { label: '★' });
+    top.forEach(function (c) { g1.appendChild(el('option', { value: names.of(c), text: names.of(c) })); });
+    if (top.length) sel.appendChild(g1);
+    var g2 = el('optgroup', { label: '—' });
+    codes.filter(function (c) { return top.indexOf(c) < 0; })
+      .map(function (c) { return names.of(c); })
+      .sort(function (a, b) { return a.localeCompare(b, S.creator.language || 'en'); })
+      .forEach(function (n) { g2.appendChild(el('option', { value: n, text: n })); });
+    sel.appendChild(g2);
+    return sel;
+  }
+
+  /* ----- moving between screens ----- */
+  var steps = [].slice.call(form.querySelectorAll('.step'));
+  var topBar = document.getElementById('top'), bar = document.getElementById('bar'), back = document.getElementById('back');
+  var answers = {}, cur = 0, busy = false, contact = null;
+  var firstQ = 2, lastQ = steps.length - 2;   // 0 intro, 1 contact, questions, then the download screen
+
+  function show(i) {
+    steps[cur].classList.remove('on'); cur = i; steps[cur].classList.add('on');
+    var t = steps[cur].dataset.type;
+    topBar.hidden = (t === 'intro' || t === 'done');
+    bar.style.width = Math.round((cur / (steps.length - 1)) * 100) + '%';   // a bar only, no "question 3 of 8": it feels like a chat, not a form
+    back.classList.toggle('on', cur > firstQ && t !== 'done');            // no way back to the contact screen once it's sent
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function next() { if (cur === lastQ) finish(); else if (cur < steps.length - 1) show(cur + 1); }
+  back.addEventListener('click', function () { if (cur > firstQ && !busy) show(cur - 1); });
+
+  form.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-next]'); if (b && !b.disabled && !busy) { next(); return; }
+    var o = e.target.closest('.opt'); if (!o || busy) return;
+    var s = o.closest('.step'), q = S.questions[+s.dataset.q], other = s.querySelector('.other');
+    s.querySelectorAll('.opt').forEach(function (x) { x.setAttribute('aria-pressed', x === o); });
+    answers[q.id] = o.dataset.v;
+    // "Other" opens a text field she fills in, then Continue. Any other answer moves on by itself.
+    if (other) { other.hidden = !o.hasAttribute('data-other'); if (!other.hidden) { other.querySelector('input').focus(); return; } }
+    busy = true; setTimeout(function () { busy = false; next(); }, 260);   // a double tap can't skip a question
+  });
+  form.addEventListener('input', function (e) {
+    var o = e.target.closest('.other'); if (o) o.querySelector('[data-next]').disabled = !e.target.value.trim();
+  });
+  form.addEventListener('change', function (e) {
+    if (e.target.tagName === 'SELECT') { e.target.closest('.step').querySelector('[data-next]').disabled = !e.target.value; }
+  });
+  form.addEventListener('keydown', function (e) {
+    var o = e.target.closest('.other'); if (e.key === 'Enter' && o) { e.preventDefault(); var b = o.querySelector('[data-next]'); if (!b.disabled) next(); }
+  });
+
+  /* ----- sending ----- */
+  function post(url, data) {
+    if (DEMO) return new Promise(function (r) { setTimeout(function () { r({ ok: true }); }, 500); });
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+      .then(function (r) { return r.json().catch(function () { return { ok: false }; }); });
+  }
+  function setBad(name, bad) { form.querySelector('[data-f="' + name + '"]').classList.toggle('bad', bad); }
+
+  // contact screen: sent to GHL right away (tag "survey-started"), so people who stop halfway aren't lost
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = form.elements;
+    var checks = [['firstName', f.firstName.value.trim().length > 0], ['email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim())], ['consent', f.consent.checked]];
+    var ok = true; checks.forEach(function (c) { setBad(c[0], !c[1]); if (!c[1]) ok = false; });
+    if (!ok) return;
+    contact = { firstName: f.firstName.value.trim(), email: f.email.value.trim(), consent: true, consentText: T.consent, website: f.website.value, page: location.href };
+    post('/api/start', contact).catch(function () {});   // never blocks her: the last step sends the contact again
+    show(cur + 1);
+  });
+
+  function answerOf(q) {
+    var step = steps[firstQ + S.questions.indexOf(q)];
+    if (q.type === 'text' || q.type === 'country') return (step.querySelector('textarea,select') || {}).value || '';
+    var v = answers[q.id] || '';
+    if (q.other && v === T.other) { var t = (document.getElementById(q.id + '_other') || {}).value || ''; if (t.trim()) v = T.other + ': ' + t.trim(); }
+    return v;
+  }
+
+  // last question: all the answers go out, then the download screen
+  function finish() {
+    if (!contact || busy) return;
+    var step = steps[cur], err = document.getElementById('sendErr'), btn = step.querySelector('.cta') || null;
+    err.classList.remove('show'); busy = true;
+    var label = btn && btn.firstChild.textContent; if (btn) { btn.disabled = true; btn.firstChild.textContent = T.sending; }
+    var payload = Object.assign({}, contact, { answers: S.questions.map(function (q) { return { id: q.id, type: q.type, question: q.question, answer: answerOf(q) }; }) });
+    function done(ok) { busy = false; if (btn) { btn.disabled = false; btn.firstChild.textContent = label; } if (ok) show(cur + 1); else err.classList.add('show'); }
+    post('/api/submit', payload).then(function (r) { done(r && r.ok); }).catch(function () { done(false); });
+  }
+
+  // download clicks: tagged in GHL ("freebie-downloaded"), so you can see who finished but never downloaded
+  dl.addEventListener('click', function () {
+    if (!contact || DEMO) return;
+    var body = JSON.stringify({ email: contact.email });
+    try { if (navigator.sendBeacon && navigator.sendBeacon('/api/track', new Blob([body], { type: 'text/plain' }))) return; } catch (e) {}
+    try { fetch('/api/track', { method: 'POST', body: body, keepalive: true }); } catch (e) {}
+  });
+
+  if (DEMO) document.body.appendChild(el('div', { class: 'demo', text: 'Preview mode: nothing is sent' }));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Cloudflare settings (only used if you host on Cloudflare).
+name = "freebie-survey"                 # <- change: your project's name, lowercase, dashes only
+main = "./cloudflare/worker.js"
+compatibility_date = "2026-09-21"
+
+# Only public/ is published. The code and notes stay private.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[vars]
+GHL_LOCATION_ID = "PASTE_YOUR_LOCATION_ID"   # <- change (not a secret)
+
+# The GHL token is a SECRET: never write it in this file. Add it in Cloudflare:
+# Worker -> Settings -> Variables and Secrets -> Add -> type "Secret", name GHL_TOKEN.
